@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 电影数据分析系统</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+</head>
+<body>
+    <!-- ===== Header ===== -->
+    <header class="header">
+        <div class="logo">🎬 MovieScope<span>| 电影数据分析平台</span></div>
+        <nav class="nav-links">
+            <a href="#" data-section="dashboard" class="active">📊 仪表盘</a>
+            <a href="#" data-section="movies">🎥 电影库</a>
+            <a href="#" data-section="recommend">⭐ 推荐</a>
+        </nav>
+    </header>
+
+    <!-- ===== Dashboard Section ===== -->
+    <div class="container page-section" id="section-dashboard">
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">🎬</div>
+                <div class="stat-value" id="totalMovies">--</div>
+                <div class="stat-label">收录电影</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⭐</div>
+                <div class="stat-value" id="avgRating">--</div>
+                <div class="stat-label">平均评分</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🏆</div>
+                <div class="stat-value" id="topMovie">--</div>
+                <div class="stat-label">最高评分</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-value" id="topBox">--</div>
+                <div class="stat-label">最高票房</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📅</div>
+                <div class="stat-value" id="yearRange">--</div>
+                <div class="stat-label">年份跨度</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⏱️</div>
+                <div class="stat-value" id="avgDuration">--</div>
+                <div class="stat-label">平均片长</div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <div class="chart-title">🎭 电影类型分布</div>
+                <div class="chart-container">
+                    <canvas id="chartGenre"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-title">📊 评分区间分布</div>
+                <div class="chart-container">
+                    <canvas id="chartRating"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-title">📈 年代趋势分析</div>
+                <div class="chart-container">
+                    <canvas id="chartYear"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-title">💵 票房 TOP10</div>
+                <div class="chart-container">
+                    <canvas id="chartBoxOffice"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-title">⏱️ 片长分布</div>
+                <div class="chart-container">
+                    <canvas id="chartDuration"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-title">🌍 国家/地区分布</div>
+                <div class="chart-container">
+                    <canvas id="chartCountry"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Movie Library Section ===== -->
+    <div class="container page-section" id="section-movies" style="display:none;">
+        <!-- Search & Filter -->
+        <div class="search-section">
+            <div class="search-wrapper">
+                <input type="text"
+                       class="search-input"
+                       id="searchInput"
+                       placeholder="🔍 搜索电影、导演、演员...">
+                <select class="filter-select" id="filterGenre">
+                    <option value="">全部类型</option>
+                </select>
+                <select class="filter-select" id="filterSort">
+                    <option value="rating">按评分排序</option>
+                    <option value="year">按年份排序</option>
+                    <option value="boxOffice">按票房排序</option>
+                </select>
+                <button class="search-btn" id="searchBtn">🔍 搜索</button>
+            </div>
+            <div style="color:var(--text-muted);font-size:13px;" id="resultCount">
+                共 52 部
+            </div>
+        </div>
+
+        <!-- Movie Table -->
+        <div class="movie-table-wrapper">
+            <table class="movie-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>电影名称</th>
+                        <th>导演</th>
+                        <th>年份</th>
+                        <th>评分</th>
+                        <th>类型</th>
+                        <th>国家</th>
+                        <th>票房</th>
+                    </tr>
+                </thead>
+                <tbody id="movieTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===== Recommend Section ===== -->
+    <div class="container page-section" id="section-recommend" style="display:none;">
+        <!-- Mode Tabs -->
+        <div style="margin-bottom:25px;display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="search-btn tab-btn active" data-mode="popular" style="border-radius:25px;">🔥 热门推荐</button>
+            <button class="search-btn tab-btn" data-mode="high_rating" style="background:var(--bg-card);border:1px solid var(--border);border-radius:25px;">⭐ 高分推荐</button>
+            <button class="search-btn tab-btn" data-mode="surprise" style="background:var(--bg-card);border:1px solid var(--border);border-radius:25px;">🎲 随机惊喜</button>
+        </div>
+
+        <!-- Recommend Cards -->
+        <div class="recommend-grid" id="recommendGrid"></div>
+    </div>
+
+    <!-- ===== Footer ===== -->
+    <footer class="footer">
+        🎬 MovieScope 电影数据分析平台 | 基于 Flask + Chart.js | 52部电影数据
+    </footer>
+
+    <!-- ===== Movie Detail Modal ===== -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modalTitle"></h2>
+                <button class="modal-close" id="modalClose">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- ===== Scripts ===== -->
+    <script src="js/charts.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
